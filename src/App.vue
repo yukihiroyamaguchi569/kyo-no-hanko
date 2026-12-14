@@ -9,7 +9,7 @@ import { fontFamilyOf } from './stamp/settings'
 import { browserStorage, loadSettings, saveSettings } from './stamp/settingsStore'
 import { buildStampSvg, svgToDataUrl } from './stamp/stampSvg'
 
-const PREVIEW_SIZE = 240
+const PREVIEW_SIZE = 480
 
 const storage = browserStorage()
 const settings = reactive(loadSettings(storage))
@@ -47,32 +47,57 @@ const fileName = computed(() => exportFileName(stampDate.value))
   <main>
     <h1>きょうのはんこ</h1>
     <div class="layout">
+      <section>
+        <img :src="previewUrl" alt="はんこの見本" />
+        <StampActions :svg="exportSvg" :size-px="settings.exportSize" :file-name="fileName" />
+      </section>
       <StampControls
         v-model:settings="settings"
         v-model:iso-date="isoDate"
         @reset-date="resetDate"
       />
-      <div class="preview">
-        <img :src="previewUrl" :width="PREVIEW_SIZE" :height="PREVIEW_SIZE" alt="はんこの見本" />
-        <StampActions
-          v-model:export-size="settings.exportSize"
-          :svg="exportSvg"
-          :file-name="fileName"
-        />
-      </div>
     </div>
   </main>
 </template>
 
 <style scoped>
-.layout {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-  align-items: flex-start;
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 32px 56px;
 }
-.preview {
+h1 {
+  margin: 0 0 28px;
+  font-size: 32px;
+  line-height: 1.3;
+}
+.layout {
   display: grid;
-  gap: 1rem;
+  grid-template-columns: 440px minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+img {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 0 auto 28px;
+}
+@media (max-width: 900px) {
+  main {
+    padding: 20px 20px 48px;
+  }
+  h1 {
+    margin-bottom: 16px;
+    font-size: 28px;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  img {
+    max-width: 270px;
+  }
 }
 </style>

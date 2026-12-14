@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { DATE_FORMATS } from '../date/dateFormat'
-import { FONT_OPTIONS, type StampSettings } from '../stamp/settings'
+import { EXPORT_SIZES, FONT_OPTIONS, type StampSettings } from '../stamp/settings'
 import { LIMITS } from '../stamp/settingsStore'
 
 const settings = defineModel<StampSettings>('settings', { required: true })
@@ -19,7 +19,7 @@ defineEmits<{ resetDate: [] }>()
       日付
       <span class="row">
         <input v-model="isoDate" type="date" required />
-        <button type="button" @click="$emit('resetDate')">今日にもどす</button>
+        <button type="button" class="button" @click="$emit('resetDate')">今日にもどす</button>
       </span>
     </label>
     <label>
@@ -64,21 +64,40 @@ defineEmits<{ resetDate: [] }>()
         </option>
       </select>
     </label>
+    <label>
+      画像の大きさ
+      <select v-model.number="settings.exportSize">
+        <option v-for="size in EXPORT_SIZES" :key="size.px" :value="size.px">
+          {{ size.label }}
+        </option>
+      </select>
+    </label>
   </form>
 </template>
 
 <style scoped>
 .controls {
   display: grid;
-  gap: 0.75rem;
-  min-width: 16rem;
+  gap: 26px;
+  min-width: 0;
 }
-label {
-  display: grid;
-  gap: 0.25rem;
-}
+/* The button moves below the date before the date gets cut off. */
 .row {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.row input {
+  flex: 999 1 250px;
+  width: auto;
+}
+.row .button {
+  flex: 1 0 auto;
+}
+input[type='range'] {
+  width: 100%;
+  height: 64px;
+  margin: 0;
+  accent-color: var(--action);
 }
 </style>
