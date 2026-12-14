@@ -81,22 +81,23 @@ defineEmits<{ resetDate: [] }>()
   gap: 26px;
   min-width: 0;
 }
+/* The button moves below the date before the date gets cut off. */
 .row {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
+.row input {
+  flex: 999 1 250px;
+  width: auto;
+}
 .row .button {
-  flex: none;
+  flex: 1 0 auto;
 }
 input[type='range'] {
   width: 100%;
   height: 64px;
   margin: 0;
   accent-color: var(--action);
-}
-@media (max-width: 480px) {
-  .row {
-    flex-direction: column;
-  }
 }
 </style>
