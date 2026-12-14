@@ -55,7 +55,7 @@ describe('parseSettings', () => {
     })
   })
 
-  it.each([
+  const malformed: [keyof StampSettings, unknown][] = [
     ['fontSize', 11],
     ['fontSize', 61],
     ['fontSize', Number.NaN],
@@ -68,9 +68,10 @@ describe('parseSettings', () => {
     ['color', '#12345'],
     ['color', '#1234567'],
     ['color', 'url(#x)'],
-  ])('rejects %s = %j', (key, value) => {
+  ]
+  it.each(malformed)('rejects %s = %j', (key, value) => {
     const parsed = parseSettings({ ...custom, [key]: value })
-    expect(parsed[key as keyof StampSettings]).toBe(DEFAULT_SETTINGS[key as keyof StampSettings])
+    expect(parsed[key]).toBe(DEFAULT_SETTINGS[key])
   })
 
   it('accepts the limits themselves', () => {
