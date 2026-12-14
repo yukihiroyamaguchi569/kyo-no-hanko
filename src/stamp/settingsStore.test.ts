@@ -14,7 +14,7 @@ const custom: StampSettings = {
   fontSize: 40,
   borderWidth: 3,
   color: '#1a2b3c',
-  font: 'mincho',
+  font: 'gothic',
   dateFormat: 'era-dot',
   exportSize: 512,
 }

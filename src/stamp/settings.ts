@@ -44,7 +44,7 @@ export const DEFAULT_SETTINGS: StampSettings = {
   fontSize: 28,
   borderWidth: 6,
   color: VERMILION,
-  font: 'gothic',
+  font: 'mincho',
   dateFormat: 'dot',
   exportSize: 256,
 }
