@@ -70,12 +70,18 @@ defineEmits<{ resetDate: [] }>()
   gap: 26px;
   min-width: 0;
 }
+/* The button moves below the date before the date gets cut off. */
 .row {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
+.row input {
+  flex: 999 1 250px;
+  width: auto;
+}
 .row .button {
-  flex: none;
+  flex: 1 0 auto;
 }
 summary {
   display: flex;
@@ -104,10 +110,5 @@ summary::after {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(250px, 50% - 12px)), 1fr));
   gap: 24px;
   padding-top: 24px;
-}
-@media (max-width: 480px) {
-  .row {
-    flex-direction: column;
-  }
 }
 </style>
