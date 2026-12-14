@@ -3,9 +3,10 @@ import {
   buildStampSvg,
   chordWidth,
   escapeXml,
-  estimateTextWidth,
   stampGeometry,
   svgToDataUrl,
+  type MeasureText,
+  type StampContent,
   type StampStyle,
 } from './stampSvg'
 
@@ -16,6 +17,12 @@ const style: StampStyle = {
   borderWidth: 6,
 }
 const content = { top: '部署名', date: '2026.12.14', bottom: 'なまえ' }
+
+/** Full-width characters are 1em, others half of that: close to a real Mincho font. */
+const measure: MeasureText = (text, { fontSize }) =>
+  [...text].reduce((ems, char) => ems + (char > '\u00ff' ? 1 : 0.5), 0) * fontSize
+const build = (stampContent: StampContent, stampStyle: StampStyle, sizePx = 256) =>
+  buildStampSvg(stampContent, stampStyle, sizePx, measure)
 
 function texts(svg: string): { y: number; body: string; squeezed: boolean }[] {
   return [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map((m) => ({
@@ -61,18 +68,6 @@ describe('chordWidth', () => {
   })
 })
 
-describe('estimateTextWidth', () => {
-  it('counts full-width characters as 1em and others as 0.6em', () => {
-    expect(estimateTextWidth('部署', 10)).toBe(20)
-    expect(estimateTextWidth('12', 10)).toBe(12)
-    expect(estimateTextWidth('', 10)).toBe(0)
-  })
-
-  it('counts a surrogate pair as one character', () => {
-    expect(estimateTextWidth('𠮷', 10)).toBe(10)
-  })
-})
-
 describe('escapeXml', () => {
   it('escapes markup characters', () => {
     expect(escapeXml(`<a href="x">'&'</a>`)).toBe(
@@ -82,7 +77,7 @@ describe('escapeXml', () => {
 })
 
 describe('buildStampSvg', () => {
-  const svg = buildStampSvg(content, style, 256)
+  const svg = build(content, style)
 
   it('is a standalone SVG of the requested size with no background', () => {
     expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" width="256" height="256"/)
@@ -107,12 +102,26 @@ describe('buildStampSvg', () => {
 
   it('keeps the default rows and a 4-character title at their natural width', () => {
     expect(texts(svg).some((r) => r.squeezed)).toBe(false)
-    const four = buildStampSvg({ ...content, top: '総務課長' }, style, 256)
+    const four = build({ ...content, top: '総務課長' }, style)
     expect(texts(four)[0].squeezed).toBe(false)
   })
 
+  it('keeps a date that fits at its natural width in a larger size', () => {
+    // 10 characters at 30: 150 wide, in a row of about 171.
+    expect(texts(build(content, { ...style, fontSize: 30 }))[1].squeezed).toBe(false)
+  })
+
+  it('never widens a row: the squeezed width is below the natural one', () => {
+    for (let fontSize = 12; fontSize <= 60; fontSize += 2) {
+      const sized = { ...style, fontSize }
+      const row = /textLength="([\d.]+)"[^>]*>2026/.exec(build(content, sized))
+      if (row) expect(Number(row[1])).toBeLessThanOrEqual(measure(content.date, sized))
+    }
+    expect(texts(build(content, { ...style, fontSize: 60 }))[1].squeezed).toBe(true)
+  })
+
   it('squeezes text that would overflow the ring', () => {
-    const long = buildStampSvg({ ...content, top: '総務課長補佐代理' }, style, 256)
+    const long = build({ ...content, top: '総務課長補佐代理' }, style)
     const top = texts(long)[0]
     expect(top.squeezed).toBe(true)
     const width = Number(/<text [^>]*textLength="([\d.]+)"/.exec(long)?.[1])
@@ -121,19 +130,19 @@ describe('buildStampSvg', () => {
   })
 
   it('escapes user text so it cannot inject markup', () => {
-    const evil = buildStampSvg({ ...content, top: '<script>x</script>' }, style, 256)
+    const evil = build({ ...content, top: '<script>x</script>' }, style)
     expect(evil).not.toContain('<script>')
     expect(evil).toContain('&lt;script&gt;')
   })
 
   it('escapes the colour and font attributes', () => {
-    const odd = buildStampSvg(content, { ...style, color: '"/><x', fontFamily: '"A"' }, 256)
+    const odd = build(content, { ...style, color: '"/><x', fontFamily: '"A"' })
     expect(odd).not.toContain('"/><x')
     expect(odd).toContain('font-family="&quot;A&quot;"')
   })
 
   it('renders empty rows without breaking the document', () => {
-    const empty = buildStampSvg({ top: '', date: '', bottom: '' }, style, 64)
+    const empty = build({ top: '', date: '', bottom: '' }, style, 64)
     expect(texts(empty).map((r) => r.body)).toEqual(['', '', ''])
   })
 })
