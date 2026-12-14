@@ -6,7 +6,7 @@
 
 ソフトを入れる必要はありません。次のリンクを押すと開きます。
 
-**[きょうのはんこを開く](https://yukihiroyamaguchi569.github.io/kyo-no-hanko/)**
+**[きょうのはんこを開く](https://kyo-no-hanko.conect.llc/)**
 
 スマホやタブレットでは、カメラでこの QR コードを読み取っても開けます。
 

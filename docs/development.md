@@ -19,6 +19,11 @@ npm run build    # dist/ に書き出す
 
 main に push すると、GitHub Actions（`.github/workflows/deploy.yml`）が GitHub Pages に公開する。
 
+公開先は https://kyo-no-hanko.conect.llc/ 。ドメインは、次の 2 か所で設定している。
+
+- GitHub: リポジトリの Settings → Pages の Custom domain（Actions で公開しているので、CNAME ファイルは要らない）
+- Cloudflare: conect.llc の DNS の CNAME（`kyo-no-hanko` → `yukihiroyamaguchi569.github.io`、プロキシはオフ）
+
 ## データの扱い
 
 - 入れた文字や作った画像をどこにも送らない。アクセス解析や外部のフォントも読み込まない
