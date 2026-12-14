@@ -35,7 +35,8 @@ summary {
   outline: 4px solid var(--focus);
   outline-offset: 3px;
 }
-label {
+label,
+.field {
   display: grid;
   gap: 6px;
   align-content: start;
@@ -79,7 +80,8 @@ input[type='color'] {
 .button:hover {
   background: var(--tint);
 }
-.button:disabled {
+.button:disabled,
+.button[aria-disabled='true'] {
   color: #4a4a4a;
   background: #ececec;
   border: 3px dashed #767676;

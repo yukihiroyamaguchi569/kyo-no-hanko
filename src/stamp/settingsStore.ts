@@ -12,8 +12,8 @@ export const STORAGE_KEY = 'kyo-no-hanko:settings'
 
 export const LIMITS = {
   textLength: 20,
-  fontSize: { min: 12, max: 60 },
-  borderWidth: { min: 1, max: 16 },
+  fontSize: { min: 12, max: 60, step: 2 },
+  borderWidth: { min: 1, max: 16, step: 1 },
 } as const
 
 /** The part of Web Storage this app uses, so tests can pass a fake. */
