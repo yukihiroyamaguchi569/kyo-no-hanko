@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SETTINGS, FONT_OPTIONS, fontFamilyOf, VERMILION } from './settings'
+import { DEFAULT_SETTINGS, EXPORT_SIZES, FONT_OPTIONS, fontFamilyOf, VERMILION } from './settings'
 
 describe('DEFAULT_SETTINGS', () => {
   it('uses placeholder words, not a real name, and vermilion', () => {
@@ -20,5 +20,11 @@ describe('fontFamilyOf', () => {
     for (const option of FONT_OPTIONS) {
       expect(option.family).toMatch(/(sans-serif|serif)$/)
     }
+  })
+})
+
+describe('EXPORT_SIZES', () => {
+  it('offers the default size', () => {
+    expect(EXPORT_SIZES.map((size) => size.px)).toContain(DEFAULT_SETTINGS.exportSize)
   })
 })

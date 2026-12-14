@@ -15,6 +15,15 @@ export const FONT_OPTIONS = [
 
 export type FontId = (typeof FONT_OPTIONS)[number]['id']
 
+/** Pixel sizes offered for the saved and copied image. */
+export const EXPORT_SIZES = [
+  { px: 128, label: '小（128px）' },
+  { px: 256, label: '中（256px）' },
+  { px: 512, label: '大（512px）' },
+] as const
+
+export type ExportSize = (typeof EXPORT_SIZES)[number]['px']
+
 export interface StampSettings {
   top: string
   bottom: string
@@ -23,6 +32,7 @@ export interface StampSettings {
   color: string
   font: FontId
   dateFormat: DateFormatId
+  exportSize: ExportSize
 }
 
 /** Vermilion, the usual colour of a date stamp. */
@@ -36,6 +46,7 @@ export const DEFAULT_SETTINGS: StampSettings = {
   color: VERMILION,
   font: 'gothic',
   dateFormat: 'dot',
+  exportSize: 256,
 }
 
 export function fontFamilyOf(font: FontId): string {

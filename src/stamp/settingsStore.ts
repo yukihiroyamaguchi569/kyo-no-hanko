@@ -1,5 +1,12 @@
 import { isDateFormatId } from '../date/dateFormat'
-import { DEFAULT_SETTINGS, FONT_OPTIONS, type FontId, type StampSettings } from './settings'
+import {
+  DEFAULT_SETTINGS,
+  EXPORT_SIZES,
+  FONT_OPTIONS,
+  type ExportSize,
+  type FontId,
+  type StampSettings,
+} from './settings'
 
 export const STORAGE_KEY = 'kyou-no-hanko:settings'
 
@@ -19,6 +26,7 @@ const inRange =
     typeof v === 'number' && Number.isFinite(v) && v >= range.min && v <= range.max
 const isColor = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)
 const isFontId = (v: unknown): v is FontId => FONT_OPTIONS.some((option) => option.id === v)
+const isExportSize = (v: unknown): v is ExportSize => EXPORT_SIZES.some((size) => size.px === v)
 
 const validators: { [K in keyof StampSettings]: (v: unknown) => v is StampSettings[K] } = {
   top: isText,
@@ -28,6 +36,7 @@ const validators: { [K in keyof StampSettings]: (v: unknown) => v is StampSettin
   color: isColor,
   font: isFontId,
   dateFormat: isDateFormatId,
+  exportSize: isExportSize,
 }
 
 function pick<K extends keyof StampSettings>(
@@ -50,6 +59,7 @@ export function parseSettings(raw: unknown): StampSettings {
     color: pick(record, 'color'),
     font: pick(record, 'font'),
     dateFormat: pick(record, 'dateFormat'),
+    exportSize: pick(record, 'exportSize'),
   }
 }
 
