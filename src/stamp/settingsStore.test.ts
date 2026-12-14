@@ -78,7 +78,7 @@ describe('parseSettings', () => {
     expect(parsed[key]).toBe(DEFAULT_SETTINGS[key])
   })
 
-  it.each([39, 59, 60])('lowers a font size of %d, saved under the old maximum, to 38', (saved) => {
+  it.each([39, 59, 60, 61, 1000])('lowers a saved font size of %d to the maximum, 38', (saved) => {
     expect(LIMITS.fontSize.max).toBe(38)
     expect(parseSettings({ ...custom, fontSize: saved })).toEqual({ ...custom, fontSize: 38 })
   })
