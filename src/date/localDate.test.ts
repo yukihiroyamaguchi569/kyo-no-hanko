@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { todayFrom, toLocalNoon } from './localDate'
+import { parseIsoDate, todayFrom, toIsoDate, toLocalNoon } from './localDate'
 
 describe('todayFrom', () => {
   it('runs in Japan time (guards the setup of these tests)', () => {
@@ -45,5 +45,42 @@ describe('toLocalNoon', () => {
     expect([noon.getFullYear(), noon.getMonth(), noon.getDate(), noon.getHours()]).toEqual([
       2026, 0, 5, 12,
     ])
+  })
+})
+
+describe('toIsoDate', () => {
+  it('zero-pads for <input type="date">', () => {
+    expect(toIsoDate({ year: 2027, month: 1, day: 5 })).toBe('2027-01-05')
+    expect(toIsoDate({ year: 2026, month: 12, day: 14 })).toBe('2026-12-14')
+  })
+})
+
+describe('parseIsoDate', () => {
+  it('reads a valid date', () => {
+    expect(parseIsoDate('2026-12-14')).toEqual({ year: 2026, month: 12, day: 14 })
+    expect(parseIsoDate('2028-02-29')).toEqual({ year: 2028, month: 2, day: 29 })
+  })
+
+  it('round-trips with toIsoDate', () => {
+    const date = { year: 2027, month: 1, day: 5 }
+    expect(parseIsoDate(toIsoDate(date))).toEqual(date)
+  })
+
+  it.each([
+    '',
+    '2026-1-5',
+    '2026/12/14',
+    '2026-13-01',
+    '2026-00-10',
+    '2026-02-30',
+    '2027-02-29',
+    '0000-01-01',
+    ' 2026-12-14',
+  ])('rejects %j', (text) => {
+    expect(parseIsoDate(text)).toBeNull()
+  })
+
+  it('keeps years below 100 as written', () => {
+    expect(parseIsoDate('0050-03-01')).toEqual({ year: 50, month: 3, day: 1 })
   })
 })
