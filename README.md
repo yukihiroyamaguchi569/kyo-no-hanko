@@ -4,6 +4,8 @@
 
 https://yukihiroyamaguchi569.github.io/kyo-no-hanko/
 
+<img src="docs/qr.png" alt="きょうのはんこの URL の QR コード" width="200" />
+
 ## 使い方
 
 1. 上の URL をブラウザ（Edge・Chrome など）で開く。はんこの日付は、開いた日（その端末の日付）になっている
