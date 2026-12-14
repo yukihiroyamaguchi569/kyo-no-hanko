@@ -98,16 +98,12 @@ summary::after {
 [open] > summary::after {
   transform: translateY(4px) rotate(225deg);
 }
+/* Two columns at most, and one when a column would be narrower than 250px. */
 .looks {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(250px, 50% - 12px)), 1fr));
   gap: 24px;
   padding-top: 24px;
-}
-@media (max-width: 700px) {
-  .looks {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 @media (max-width: 480px) {
   .row {
