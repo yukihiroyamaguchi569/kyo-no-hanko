@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS, type StampSettings } from './settings'
 import {
+  LIMITS,
   loadSettings,
   parseSettings,
   saveSettings,
@@ -11,7 +12,7 @@ import {
 const custom: StampSettings = {
   top: '総務課',
   bottom: 'やまだ',
-  fontSize: 40,
+  fontSize: 36,
   borderWidth: 3,
   color: '#1a2b3c',
   font: 'gothic',
@@ -47,7 +48,7 @@ describe('parseSettings', () => {
   })
 
   it('replaces only the malformed fields with defaults', () => {
-    const parsed = parseSettings({ ...custom, fontSize: '40', color: 'red', font: 'comic' })
+    const parsed = parseSettings({ ...custom, fontSize: '36', color: 'red', font: 'comic' })
     expect(parsed).toEqual({
       ...custom,
       fontSize: DEFAULT_SETTINGS.fontSize,
@@ -58,8 +59,8 @@ describe('parseSettings', () => {
 
   const malformed: [keyof StampSettings, unknown][] = [
     ['fontSize', 11],
-    ['fontSize', 61],
     ['fontSize', Number.NaN],
+    ['fontSize', Number.POSITIVE_INFINITY],
     ['borderWidth', 0],
     ['borderWidth', 17],
     ['borderWidth', Number.POSITIVE_INFINITY],
@@ -77,9 +78,15 @@ describe('parseSettings', () => {
     expect(parsed[key]).toBe(DEFAULT_SETTINGS[key])
   })
 
+  it.each([39, 59, 60])('lowers a font size of %d, saved under the old maximum, to 38', (saved) => {
+    expect(LIMITS.fontSize.max).toBe(38)
+    expect(parseSettings({ ...custom, fontSize: saved })).toEqual({ ...custom, fontSize: 38 })
+  })
+
   it('accepts the limits themselves', () => {
     const edge = { ...custom, fontSize: 12, borderWidth: 16, top: 'あ'.repeat(20), bottom: '' }
     expect(parseSettings(edge)).toEqual(edge)
+    expect(parseSettings({ ...edge, fontSize: 38 }).fontSize).toBe(38)
   })
 
   it('drops unknown fields, including a stored date', () => {

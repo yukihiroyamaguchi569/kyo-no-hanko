@@ -12,7 +12,8 @@ export const STORAGE_KEY = 'kyo-no-hanko:settings'
 
 export const LIMITS = {
   textLength: 20,
-  fontSize: { min: 12, max: 60, step: 2 },
+  // Above 38 some text touches the ring at the default border width.
+  fontSize: { min: 12, max: 38, step: 2 },
   borderWidth: { min: 1, max: 16, step: 1 },
 } as const
 
@@ -47,10 +48,15 @@ function pick<K extends keyof StampSettings>(
   return validators[key](value) ? value : DEFAULT_SETTINGS[key]
 }
 
+/** A size saved before the maximum was lowered becomes the maximum, not the default. */
+const capFontSize = (v: unknown): unknown =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(v, LIMITS.fontSize.max) : v
+
 /** Checks each stored field; a missing or malformed field falls back to its default. */
 export function parseSettings(raw: unknown): StampSettings {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return { ...DEFAULT_SETTINGS }
   const record: Record<string, unknown> = { ...raw }
+  record.fontSize = capFontSize(record.fontSize)
   return {
     top: pick(record, 'top'),
     bottom: pick(record, 'bottom'),
