@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  // Served from https://<owner>.github.io/kyou-no-hanko/ on GitHub Pages.
-  base: '/kyou-no-hanko/',
+  // Served from https://<owner>.github.io/kyo-no-hanko/ on GitHub Pages.
+  base: '/kyo-no-hanko/',
   plugins: [vue()],
 })
