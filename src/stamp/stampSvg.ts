@@ -51,14 +51,11 @@ export function chordWidth(innerRadius: number, distance: number): number {
   return d >= innerRadius ? 0 : 2 * Math.sqrt(innerRadius ** 2 - d ** 2)
 }
 
-/** Rough text width: full-width characters take 1em, others about 0.6em. */
-export function estimateTextWidth(text: string, fontSize: number): number {
-  let ems = 0
-  for (const char of text) {
-    ems += (char.codePointAt(0) ?? 0) > 0xff ? 1 : 0.6
-  }
-  return ems * fontSize
-}
+/** Width of the text drawn in one line, in view box units. */
+export type MeasureText = (
+  text: string,
+  style: Pick<StampStyle, 'fontFamily' | 'fontSize'>,
+) => number
 
 export function escapeXml(text: string): string {
   return text
@@ -69,11 +66,12 @@ export function escapeXml(text: string): string {
     .replaceAll("'", '&apos;')
 }
 
-function textRow(text: string, y: number, maxWidth: number, style: StampStyle): string {
-  const fits = estimateTextWidth(text, style.fontSize) <= maxWidth
-  const squeeze = fits ? '' : ` textLength="${round(maxWidth)}" lengthAdjust="spacingAndGlyphs"`
+/** One centred row; `squeezeTo` is the width to shrink the text to, or null to leave it as is. */
+function textRow(text: string, y: number, fontSize: number, squeezeTo: number | null): string {
+  const squeeze =
+    squeezeTo === null ? '' : ` textLength="${round(squeezeTo)}" lengthAdjust="spacingAndGlyphs"`
   return (
-    `<text x="${CENTER}" y="${round(y)}" font-size="${style.fontSize}"` +
+    `<text x="${CENTER}" y="${round(y)}" font-size="${fontSize}"` +
     ` text-anchor="middle" dominant-baseline="central"${squeeze}>${escapeXml(text)}</text>`
   )
 }
@@ -83,12 +81,19 @@ function round(value: number): number {
 }
 
 /** Builds the stamp as an SVG document with a transparent background. */
-export function buildStampSvg(content: StampContent, style: StampStyle, sizePx: number): string {
+export function buildStampSvg(
+  content: StampContent,
+  style: StampStyle,
+  sizePx: number,
+  measure: MeasureText,
+): string {
   const g = stampGeometry(style)
   const half = style.fontSize * GLYPH_HALF_HEIGHT
   const outerRowWidth = (rowY: number) =>
     chordWidth(g.innerRadius, Math.abs(rowY - CENTER) + half) - TEXT_PADDING * 2
   const dateWidth = chordWidth(g.innerRadius, half) - TEXT_PADDING * 2
+  const row = (text: string, y: number, maxWidth: number) =>
+    textRow(text, y, style.fontSize, measure(text, style) > maxWidth ? maxWidth : null)
   const lineHalf = chordWidth(g.radius, g.lineOffset) / 2
   const line = (y: number) =>
     `<line x1="${round(CENTER - lineHalf)}" y1="${round(y)}" x2="${round(CENTER + lineHalf)}" y2="${round(y)}"/>`
@@ -101,9 +106,9 @@ export function buildStampSvg(content: StampContent, style: StampStyle, sizePx: 
     line(CENTER + g.lineOffset),
     `</g></g>`,
     `<g fill="${escapeXml(style.color)}" font-family="${escapeXml(style.fontFamily)}">`,
-    textRow(content.top, g.rowY.top, outerRowWidth(g.rowY.top), style),
-    textRow(content.date, g.rowY.date, dateWidth, style),
-    textRow(content.bottom, g.rowY.bottom, outerRowWidth(g.rowY.bottom), style),
+    row(content.top, g.rowY.top, outerRowWidth(g.rowY.top)),
+    row(content.date, g.rowY.date, dateWidth),
+    row(content.bottom, g.rowY.bottom, outerRowWidth(g.rowY.bottom)),
     `</g></svg>`,
   ].join('')
 }

@@ -5,11 +5,13 @@ import StampControls from './components/StampControls.vue'
 import { formatDate } from './date/dateFormat'
 import { parseIsoDate, systemClock, todayFrom, toIsoDate } from './date/localDate'
 import { exportFileName } from './stamp/exportImage'
+import { createMeasureText } from './stamp/measureText'
 import { fontFamilyOf } from './stamp/settings'
 import { browserStorage, loadSettings, saveSettings } from './stamp/settingsStore'
 import { buildStampSvg, svgToDataUrl } from './stamp/stampSvg'
 
 const PREVIEW_SIZE = 480
+const measureText = createMeasureText()
 
 const storage = browserStorage()
 const settings = reactive(loadSettings(storage))
@@ -37,6 +39,7 @@ const stampSvg = (sizePx: number) =>
       borderWidth: settings.borderWidth,
     },
     sizePx,
+    measureText,
   )
 const previewUrl = computed(() => svgToDataUrl(stampSvg(PREVIEW_SIZE)))
 const exportSvg = computed(() => stampSvg(settings.exportSize))
