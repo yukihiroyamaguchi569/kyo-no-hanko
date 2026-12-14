@@ -1,8 +1,8 @@
-# kyou-no-hanko
+# kyo-no-hanko
 
 きょうのはんこ: 開くと今日の日付になる、日付印の画像を作るウェブの道具
 
-https://yukihiroyamaguchi569.github.io/kyou-no-hanko/
+https://yukihiroyamaguchi569.github.io/kyo-no-hanko/
 
 ## 使い方
 

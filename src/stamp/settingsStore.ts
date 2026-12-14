@@ -8,7 +8,7 @@ import {
   type StampSettings,
 } from './settings'
 
-export const STORAGE_KEY = 'kyou-no-hanko:settings'
+export const STORAGE_KEY = 'kyo-no-hanko:settings'
 
 export const LIMITS = {
   textLength: 20,
