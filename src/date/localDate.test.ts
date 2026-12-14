@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { parseIsoDate, todayFrom, toIsoDate, toLocalNoon } from './localDate'
 
 describe('todayFrom', () => {
@@ -78,6 +78,25 @@ describe('parseIsoDate', () => {
     ' 2026-12-14',
   ])('rejects %j', (text) => {
     expect(parseIsoDate(text)).toBeNull()
+  })
+
+  it('follows the Gregorian leap year rules', () => {
+    expect(parseIsoDate('2000-02-29')).not.toBeNull()
+    expect(parseIsoDate('2100-02-29')).toBeNull()
+    expect(parseIsoDate('2026-04-31')).toBeNull()
+    expect(parseIsoDate('2026-12-31')).not.toBeNull()
+  })
+
+  it('accepts a day the device time zone skipped', () => {
+    try {
+      // Samoa skipped 2011-12-30 entirely.
+      vi.stubEnv('TZ', 'Pacific/Apia')
+      expect(new Date(2011, 11, 30).getDate()).toBe(31)
+      expect(parseIsoDate('2011-12-30')).toEqual({ year: 2011, month: 12, day: 30 })
+    } finally {
+      vi.unstubAllEnvs()
+    }
+    expect(new Date(2026, 11, 14).getTimezoneOffset()).toBe(-540)
   })
 
   it('keeps years below 100 as written', () => {
