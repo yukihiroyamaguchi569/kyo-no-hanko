@@ -38,13 +38,16 @@ export async function svgToPngBlob(svg: string, sizePx: number): Promise<Blob> {
   })
 }
 
+/** How long the object URL stays valid, so the browser can start the download first. */
+export const REVOKE_DELAY_MS = 10_000
+
 export function downloadBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
   link.download = fileName
   link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 0)
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS)
 }
 
 /** Puts a PNG on the clipboard. The blob is passed as a promise so Safari keeps the click. */
