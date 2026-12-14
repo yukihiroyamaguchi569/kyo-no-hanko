@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { EXPORT_SIZES, type ExportSize } from '../stamp/settings'
 import { canCopyImage, copyPng, downloadBlob, svgToPngBlob } from '../stamp/exportImage'
 
-const props = defineProps<{ svg: string; fileName: string }>()
-const exportSize = defineModel<ExportSize>('exportSize', { required: true })
+const props = defineProps<{ svg: string; sizePx: number; fileName: string }>()
 
 const SAVE_HINT = '「画像として保存」で保存してから貼り付けてください。'
 const copySupported = canCopyImage({
@@ -17,7 +15,7 @@ const message = ref(
 
 async function save() {
   try {
-    downloadBlob(await svgToPngBlob(props.svg, exportSize.value), props.fileName)
+    downloadBlob(await svgToPngBlob(props.svg, props.sizePx), props.fileName)
     message.value = ''
   } catch {
     message.value = '画像を作れませんでした。'
@@ -26,7 +24,7 @@ async function save() {
 
 async function copy() {
   try {
-    await copyPng(svgToPngBlob(props.svg, exportSize.value))
+    await copyPng(svgToPngBlob(props.svg, props.sizePx))
     message.value = 'コピーしました。Word や Excel に貼り付けられます。'
   } catch {
     message.value = `コピーできませんでした。${SAVE_HINT}`
@@ -36,29 +34,50 @@ async function copy() {
 
 <template>
   <div class="actions">
-    <label>
-      画像の大きさ
-      <select v-model.number="exportSize">
-        <option v-for="size in EXPORT_SIZES" :key="size.px" :value="size.px">
-          {{ size.label }}
-        </option>
-      </select>
-    </label>
-    <div class="buttons">
-      <button type="button" @click="save">画像として保存</button>
-      <button type="button" :disabled="!copySupported" @click="copy">コピー</button>
-    </div>
-    <p v-if="message" role="status">{{ message }}</p>
+    <button type="button" class="button copy" :disabled="!copySupported" @click="copy">
+      コピー
+    </button>
+    <button type="button" class="button save" @click="save">画像として保存</button>
+    <p class="message" :class="{ shown: message }" role="status">{{ message }}</p>
   </div>
 </template>
 
 <style scoped>
 .actions {
   display: grid;
-  gap: 0.75rem;
+  gap: 16px;
 }
-.buttons {
-  display: flex;
-  gap: 0.5rem;
+.copy {
+  min-height: 88px;
+  font-size: 32px;
+}
+.copy:enabled {
+  color: #fff;
+  background: var(--action);
+}
+.copy:enabled:hover {
+  background: var(--action-dark);
+}
+.save {
+  font-size: 24px;
+}
+/* The space is kept while empty, so a result does not push the fields down. */
+.message {
+  min-height: 100px;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.shown {
+  padding: 14px 18px;
+  background: var(--tint);
+  border-left: 8px solid var(--action);
+}
+@media (max-width: 900px) {
+  .message {
+    min-height: 88px;
+    font-size: 20px;
+  }
 }
 </style>

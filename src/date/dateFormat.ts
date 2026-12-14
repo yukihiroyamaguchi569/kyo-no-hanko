@@ -1,10 +1,10 @@
 import { toLocalNoon, type LocalDate } from './localDate'
 
 export const DATE_FORMATS = [
-  { id: 'dot', label: '西暦（2026.12.14）' },
-  { id: 'short-dot', label: "西暦 2 けた（'26.12.14）" },
-  { id: 'era-dot', label: '和暦（R8.12.14）' },
-  { id: 'slash', label: '西暦（2026/12/14）' },
+  { id: 'dot', label: '2026.12.14' },
+  { id: 'short-dot', label: "'26.12.14" },
+  { id: 'era-dot', label: '和暦 R8.12.14' },
+  { id: 'slash', label: '2026/12/14' },
 ] as const
 
 export type DateFormatId = (typeof DATE_FORMATS)[number]['id']
