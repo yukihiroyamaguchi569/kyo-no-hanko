@@ -17,9 +17,9 @@ export type FontId = (typeof FONT_OPTIONS)[number]['id']
 
 /** Pixel sizes offered for the saved and copied image. */
 export const EXPORT_SIZES = [
-  { px: 128, label: '小（128px）' },
-  { px: 256, label: '中（256px）' },
-  { px: 512, label: '大（512px）' },
+  { px: 128, label: '小' },
+  { px: 256, label: '中' },
+  { px: 512, label: '大' },
 ] as const
 
 export type ExportSize = (typeof EXPORT_SIZES)[number]['px']

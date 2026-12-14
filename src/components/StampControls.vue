@@ -2,6 +2,15 @@
 import { DATE_FORMATS } from '../date/dateFormat'
 import { EXPORT_SIZES, FONT_OPTIONS, type StampSettings } from '../stamp/settings'
 import { LIMITS } from '../stamp/settingsStore'
+import ChoiceButtons from './ChoiceButtons.vue'
+import SizeStepper from './SizeStepper.vue'
+
+const FONTS = FONT_OPTIONS.map(({ id, label, family }) => ({
+  value: id,
+  label,
+  fontFamily: family,
+}))
+const SIZES = EXPORT_SIZES.map(({ px, label }) => ({ value: px, label }))
 
 const settings = defineModel<StampSettings>('settings', { required: true })
 const isoDate = defineModel<string>('isoDate', { required: true })
@@ -23,55 +32,35 @@ defineEmits<{ resetDate: [] }>()
       </span>
     </label>
     <label>
-      日付の書式
-      <select v-model="settings.dateFormat">
-        <option v-for="format in DATE_FORMATS" :key="format.id" :value="format.id">
-          {{ format.label }}
-        </option>
-      </select>
-    </label>
-    <label>
       下の段
       <input v-model="settings.bottom" type="text" :maxlength="LIMITS.textLength" />
     </label>
-    <label>
-      文字の大きさ（{{ settings.fontSize }}）
-      <input
-        v-model.number="settings.fontSize"
-        type="range"
-        :min="LIMITS.fontSize.min"
-        :max="LIMITS.fontSize.max"
-      />
-    </label>
-    <label>
-      枠の太さ（{{ settings.borderWidth }}）
-      <input
-        v-model.number="settings.borderWidth"
-        type="range"
-        :min="LIMITS.borderWidth.min"
-        :max="LIMITS.borderWidth.max"
-      />
-    </label>
-    <label>
-      色
-      <input v-model="settings.color" type="color" />
-    </label>
-    <label>
-      フォント
-      <select v-model="settings.font">
-        <option v-for="font in FONT_OPTIONS" :key="font.id" :value="font.id">
-          {{ font.label }}
-        </option>
-      </select>
-    </label>
-    <label>
-      画像の大きさ
-      <select v-model.number="settings.exportSize">
-        <option v-for="size in EXPORT_SIZES" :key="size.px" :value="size.px">
-          {{ size.label }}
-        </option>
-      </select>
-    </label>
+    <details>
+      <summary class="button">見た目を変える</summary>
+      <div class="looks">
+        <label>
+          日付の書式
+          <select v-model="settings.dateFormat">
+            <option v-for="format in DATE_FORMATS" :key="format.id" :value="format.id">
+              {{ format.label }}
+            </option>
+          </select>
+        </label>
+        <label>
+          色
+          <input v-model="settings.color" type="color" />
+        </label>
+        <SizeStepper v-model="settings.fontSize" label="文字の大きさ" :range="LIMITS.fontSize" />
+        <SizeStepper v-model="settings.borderWidth" label="枠の太さ" :range="LIMITS.borderWidth" />
+        <ChoiceButtons v-model="settings.font" label="フォント" name="font" :options="FONTS" />
+        <ChoiceButtons
+          v-model="settings.exportSize"
+          label="画像の大きさ"
+          name="export-size"
+          :options="SIZES"
+        />
+      </div>
+    </details>
   </form>
 </template>
 
@@ -88,11 +77,37 @@ defineEmits<{ resetDate: [] }>()
 .row .button {
   flex: none;
 }
-input[type='range'] {
-  width: 100%;
-  height: 64px;
-  margin: 0;
-  accent-color: var(--action);
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 24px;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  width: 14px;
+  height: 14px;
+  content: '';
+  border: solid;
+  border-width: 0 4px 4px 0;
+  transform: translateY(-4px) rotate(45deg);
+}
+[open] > summary::after {
+  transform: translateY(4px) rotate(225deg);
+}
+.looks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 24px;
+}
+@media (max-width: 700px) {
+  .looks {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 480px) {
   .row {
