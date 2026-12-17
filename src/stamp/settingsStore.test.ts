@@ -18,7 +18,7 @@ const custom: StampSettings = {
   font: 'gothic',
   dateFormat: 'era-dot',
   exportSize: 512,
-  background: 'white',
+  background: 'transparent',
 }
 
 function fakeStore(initial: Record<string, string> = {}) {
@@ -86,10 +86,10 @@ describe('parseSettings', () => {
     expect(parseSettings({ ...custom, fontSize: saved })).toEqual({ ...custom, fontSize: 38 })
   })
 
-  it('reads settings saved before the background choice existed as transparent', () => {
+  it('reads settings saved before the background choice existed as white', () => {
     const older: Record<string, unknown> = { ...custom }
     delete older.background
-    expect(parseSettings(older)).toEqual({ ...custom, background: 'transparent' })
+    expect(parseSettings(older)).toEqual({ ...custom, background: 'white' })
   })
 
   it('accepts the limits themselves', () => {

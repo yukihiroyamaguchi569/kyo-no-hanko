@@ -24,7 +24,7 @@ export const EXPORT_SIZES = [
 
 export type ExportSize = (typeof EXPORT_SIZES)[number]['px']
 
-/** White is for programs that turn transparent pixels black when pasting. */
+/** White is the default: some programs turn transparent pixels black when pasting. */
 export const BACKGROUND_OPTIONS = [
   { id: 'transparent', label: '透明' },
   { id: 'white', label: '白' },
@@ -56,7 +56,7 @@ export const DEFAULT_SETTINGS: StampSettings = {
   font: 'mincho',
   dateFormat: 'dot',
   exportSize: 256,
-  background: 'transparent',
+  background: 'white',
 }
 
 export function fontFamilyOf(font: FontId): string {
