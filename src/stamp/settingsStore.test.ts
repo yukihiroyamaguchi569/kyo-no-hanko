@@ -87,7 +87,8 @@ describe('parseSettings', () => {
   })
 
   it('reads settings saved before the background choice existed as transparent', () => {
-    const { background: _dropped, ...older } = custom
+    const older: Record<string, unknown> = { ...custom }
+    delete older.background
     expect(parseSettings(older)).toEqual({ ...custom, background: 'transparent' })
   })
 
