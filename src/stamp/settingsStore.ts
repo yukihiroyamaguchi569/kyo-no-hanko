@@ -1,8 +1,10 @@
 import { isDateFormatId } from '../date/dateFormat'
 import {
+  BACKGROUND_OPTIONS,
   DEFAULT_SETTINGS,
   EXPORT_SIZES,
   FONT_OPTIONS,
+  type BackgroundId,
   type ExportSize,
   type FontId,
   type StampSettings,
@@ -27,6 +29,8 @@ const inRange =
     typeof v === 'number' && Number.isFinite(v) && v >= range.min && v <= range.max
 const isColor = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)
 const isFontId = (v: unknown): v is FontId => FONT_OPTIONS.some((option) => option.id === v)
+const isBackground = (v: unknown): v is BackgroundId =>
+  BACKGROUND_OPTIONS.some((option) => option.id === v)
 const isExportSize = (v: unknown): v is ExportSize => EXPORT_SIZES.some((size) => size.px === v)
 
 const validators: { [K in keyof StampSettings]: (v: unknown) => v is StampSettings[K] } = {
@@ -38,6 +42,7 @@ const validators: { [K in keyof StampSettings]: (v: unknown) => v is StampSettin
   font: isFontId,
   dateFormat: isDateFormatId,
   exportSize: isExportSize,
+  background: isBackground,
 }
 
 function pick<K extends keyof StampSettings>(
@@ -66,6 +71,7 @@ export function parseSettings(raw: unknown): StampSettings {
     font: pick(record, 'font'),
     dateFormat: pick(record, 'dateFormat'),
     exportSize: pick(record, 'exportSize'),
+    background: pick(record, 'background'),
   }
 }
 

@@ -18,6 +18,7 @@ const custom: StampSettings = {
   font: 'gothic',
   dateFormat: 'era-dot',
   exportSize: 512,
+  background: 'white',
 }
 
 function fakeStore(initial: Record<string, string> = {}) {
@@ -72,6 +73,8 @@ describe('parseSettings', () => {
     ['color', 'url(#x)'],
     ['exportSize', 300],
     ['exportSize', '256'],
+    ['background', 'black'],
+    ['background', '#fff'],
   ]
   it.each(malformed)('rejects %s = %j', (key, value) => {
     const parsed = parseSettings({ ...custom, [key]: value })

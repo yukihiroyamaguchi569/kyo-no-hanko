@@ -11,6 +11,7 @@ export interface StampStyle {
   fontFamily: string
   fontSize: number
   borderWidth: number
+  background: 'transparent' | 'white'
 }
 
 const VIEW = 200
@@ -80,7 +81,7 @@ function round(value: number): number {
   return Math.round(value * 100) / 100
 }
 
-/** Builds the stamp as an SVG document with a transparent background. */
+/** Builds the stamp as an SVG document, on a transparent or a white square. */
 export function buildStampSvg(
   content: StampContent,
   style: StampStyle,
@@ -99,6 +100,9 @@ export function buildStampSvg(
     `<line x1="${round(CENTER - lineHalf)}" y1="${round(y)}" x2="${round(CENTER + lineHalf)}" y2="${round(y)}"/>`
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 ${VIEW} ${VIEW}">`,
+    style.background === 'white'
+      ? `<rect x="0" y="0" width="${VIEW}" height="${VIEW}" fill="#fff"/>`
+      : '',
     `<g fill="none" stroke="${escapeXml(style.color)}">`,
     `<circle cx="${CENTER}" cy="${CENTER}" r="${round(g.radius)}" stroke-width="${style.borderWidth}"/>`,
     `<g stroke-width="${round(g.lineWidth)}">`,
