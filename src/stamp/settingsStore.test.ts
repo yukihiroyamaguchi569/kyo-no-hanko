@@ -86,6 +86,11 @@ describe('parseSettings', () => {
     expect(parseSettings({ ...custom, fontSize: saved })).toEqual({ ...custom, fontSize: 38 })
   })
 
+  it('reads settings saved before the background choice existed as transparent', () => {
+    const { background: _dropped, ...older } = custom
+    expect(parseSettings(older)).toEqual({ ...custom, background: 'transparent' })
+  })
+
   it('accepts the limits themselves', () => {
     const edge = { ...custom, fontSize: 12, borderWidth: 16, top: 'あ'.repeat(20), bottom: '' }
     expect(parseSettings(edge)).toEqual(edge)
