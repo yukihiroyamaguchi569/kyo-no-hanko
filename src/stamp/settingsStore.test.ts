@@ -18,6 +18,7 @@ const custom: StampSettings = {
   font: 'gothic',
   dateFormat: 'era-dot',
   exportSize: 512,
+  background: 'transparent',
 }
 
 function fakeStore(initial: Record<string, string> = {}) {
@@ -72,6 +73,8 @@ describe('parseSettings', () => {
     ['color', 'url(#x)'],
     ['exportSize', 300],
     ['exportSize', '256'],
+    ['background', 'black'],
+    ['background', '#fff'],
   ]
   it.each(malformed)('rejects %s = %j', (key, value) => {
     const parsed = parseSettings({ ...custom, [key]: value })
@@ -81,6 +84,12 @@ describe('parseSettings', () => {
   it.each([39, 59, 60, 61, 1000])('lowers a saved font size of %d to the maximum, 38', (saved) => {
     expect(LIMITS.fontSize.max).toBe(38)
     expect(parseSettings({ ...custom, fontSize: saved })).toEqual({ ...custom, fontSize: 38 })
+  })
+
+  it('reads settings saved before the background choice existed as white', () => {
+    const older: Record<string, unknown> = { ...custom }
+    delete older.background
+    expect(parseSettings(older)).toEqual({ ...custom, background: 'white' })
   })
 
   it('accepts the limits themselves', () => {

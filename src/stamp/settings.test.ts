@@ -7,6 +7,7 @@ describe('DEFAULT_SETTINGS', () => {
     expect(DEFAULT_SETTINGS.bottom).toBe('なまえ')
     expect(DEFAULT_SETTINGS.color).toBe(VERMILION)
     expect(DEFAULT_SETTINGS.font).toBe('mincho')
+    expect(DEFAULT_SETTINGS.background).toBe('white')
   })
 })
 

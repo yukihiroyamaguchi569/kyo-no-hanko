@@ -15,6 +15,7 @@ const style: StampStyle = {
   fontFamily: '"Yu Gothic", sans-serif',
   fontSize: 28,
   borderWidth: 6,
+  background: 'transparent',
 }
 const content = { top: '部署名', date: '2026.12.14', bottom: 'なまえ' }
 
@@ -83,6 +84,14 @@ describe('buildStampSvg', () => {
     expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" width="256" height="256"/)
     expect(svg).not.toContain('<rect')
     expect(svg.endsWith('</svg>')).toBe(true)
+  })
+
+  it('fills the whole square with white, under everything else, when asked', () => {
+    const white = build(content, { ...style, background: 'white' })
+    expect(white.match(/<rect /g)).toHaveLength(1)
+    expect(white).toMatch(
+      /viewBox="0 0 200 200"><rect x="0" y="0" width="200" height="200" fill="#fff"\/>/,
+    )
   })
 
   it('draws one ring and two dividing lines in the stamp colour', () => {

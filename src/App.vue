@@ -37,6 +37,7 @@ const stampSvg = (sizePx: number) =>
       fontFamily: fontFamilyOf(settings.font),
       fontSize: settings.fontSize,
       borderWidth: settings.borderWidth,
+      background: settings.background,
     },
     sizePx,
     measureText,
@@ -80,7 +81,9 @@ h1 {
   gap: 56px;
   align-items: start;
 }
+/* The checks show through only where the image is transparent. */
 img {
+  background: repeating-conic-gradient(#ebebeb 0 25%, #fff 0 50%) 0 0 / 24px 24px;
   display: block;
   width: 100%;
   max-width: 360px;

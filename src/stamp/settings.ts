@@ -24,6 +24,14 @@ export const EXPORT_SIZES = [
 
 export type ExportSize = (typeof EXPORT_SIZES)[number]['px']
 
+/** White is the default: some programs turn transparent pixels black when pasting. */
+export const BACKGROUND_OPTIONS = [
+  { id: 'transparent', label: '透明' },
+  { id: 'white', label: '白' },
+] as const
+
+export type BackgroundId = (typeof BACKGROUND_OPTIONS)[number]['id']
+
 export interface StampSettings {
   top: string
   bottom: string
@@ -33,6 +41,7 @@ export interface StampSettings {
   font: FontId
   dateFormat: DateFormatId
   exportSize: ExportSize
+  background: BackgroundId
 }
 
 /** Vermilion, the usual colour of a date stamp. */
@@ -47,6 +56,7 @@ export const DEFAULT_SETTINGS: StampSettings = {
   font: 'mincho',
   dateFormat: 'dot',
   exportSize: 256,
+  background: 'white',
 }
 
 export function fontFamilyOf(font: FontId): string {

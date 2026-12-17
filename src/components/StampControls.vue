@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { DATE_FORMATS } from '../date/dateFormat'
-import { EXPORT_SIZES, FONT_OPTIONS, type StampSettings } from '../stamp/settings'
+import {
+  BACKGROUND_OPTIONS,
+  EXPORT_SIZES,
+  FONT_OPTIONS,
+  type StampSettings,
+} from '../stamp/settings'
 import { LIMITS } from '../stamp/settingsStore'
 import ChoiceButtons from './ChoiceButtons.vue'
 import SizeStepper from './SizeStepper.vue'
@@ -10,6 +15,7 @@ const FONTS = FONT_OPTIONS.map(({ id, label, family }) => ({
   label,
   fontFamily: family,
 }))
+const BACKGROUNDS = BACKGROUND_OPTIONS.map(({ id, label }) => ({ value: id, label }))
 const SIZES = EXPORT_SIZES.map(({ px, label }) => ({ value: px, label }))
 
 const settings = defineModel<StampSettings>('settings', { required: true })
@@ -58,6 +64,12 @@ defineEmits<{ resetDate: [] }>()
           label="画像の大きさ"
           name="export-size"
           :options="SIZES"
+        />
+        <ChoiceButtons
+          v-model="settings.background"
+          label="背景"
+          name="background"
+          :options="BACKGROUNDS"
         />
       </div>
     </details>
